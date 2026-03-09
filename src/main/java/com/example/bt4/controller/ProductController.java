@@ -1,16 +1,23 @@
 package com.example.bt4.controller;
 
-import com.example.bt4.model.Category;
-import com.example.bt4.model.Product;
-import com.example.bt4.service.CategoryService;
-import com.example.bt4.service.ProductService;
-import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+
+import com.example.bt4.model.Category;
+import com.example.bt4.model.Product;
+import com.example.bt4.service.CategoryService;
+import com.example.bt4.service.ProductService;
+
+import jakarta.validation.Valid;
 
 @Controller
 @RequestMapping("/products")
@@ -44,6 +51,7 @@ public class ProductController {
     public String create(@Valid @ModelAttribute("product") Product newProduct,
                          BindingResult result,
                          @RequestParam int categoryId,
+                         @RequestParam(value = "imageUrl", required = false) String imageUrl,
                          @RequestParam("imageProduct") MultipartFile imageProduct,
                          Model model) {
         if (result.hasErrors()) {
@@ -52,7 +60,11 @@ public class ProductController {
         }
         Category selectedCategory = categoryService.get(categoryId);
         newProduct.setCategory(selectedCategory);
-        productService.updateImage(newProduct, imageProduct);
+        if (imageUrl != null && !imageUrl.isBlank()) {
+            newProduct.setImage(imageUrl.trim());
+        } else {
+            productService.updateImage(newProduct, imageProduct);
+        }
         productService.add(newProduct);
         return "redirect:/products";
     }
@@ -72,17 +84,20 @@ public class ProductController {
     public String edit(@Valid @ModelAttribute("product") Product editProduct,
                        BindingResult result,
                        @RequestParam int categoryId,
+                       @RequestParam(value = "imageUrl", required = false) String imageUrl,
                        @RequestParam("imageProduct") MultipartFile imageProduct,
                        Model model) {
         if (result.hasErrors()) {
             model.addAttribute("categories", categoryService.getAll());
             return "product/edit";
         }
-        if (imageProduct != null && !imageProduct.isEmpty()) {
-            productService.updateImage(editProduct, imageProduct);
-        }
         Category selectedCategory = categoryService.get(categoryId);
         editProduct.setCategory(selectedCategory);
+        if (imageUrl != null && !imageUrl.isBlank()) {
+            editProduct.setImage(imageUrl.trim());
+        } else if (imageProduct != null && !imageProduct.isEmpty()) {
+            productService.updateImage(editProduct, imageProduct);
+        }
         productService.update(editProduct);
         return "redirect:/products";
     }

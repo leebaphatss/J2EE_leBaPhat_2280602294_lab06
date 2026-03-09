@@ -23,10 +23,39 @@
         </div>
 
         <div class="mb-3">
-            <label for="imageProduct" class="form-label">Image:</label>
-            <input type="file" class="form-control" id="imageProduct" name="imageProduct">
+            <label for="imageUrl" class="form-label">Link ảnh (URL):</label>
+            <input type="text" class="form-control" id="imageUrl" name="imageUrl"
+                   placeholder="https://example.com/image.jpg"
+                   oninput="previewFromUrl(this.value)">
+            <div class="mt-2" id="urlPreviewBox" style="display:none">
+                <img id="urlPreview" src="" height="100" alt="Preview" class="border rounded" />
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label text-muted">— hoặc tải file —</label>
+            <input type="file" class="form-control" id="imageProduct" name="imageProduct"
+                   accept="image/*" onchange="previewFromFile(this)">
+            <div class="mt-2" id="filePreviewBox" style="display:none">
+                <img id="filePreview" src="" height="100" alt="Preview" class="border rounded" />
+            </div>
             <div th:if="${#fields.hasErrors('image')}" class="alert alert-warning" th:errors="*{image}"></div>
         </div>
+        <script>
+            function previewFromUrl(url) {
+                const box = document.getElementById('urlPreviewBox');
+                const img = document.getElementById('urlPreview');
+                if (url.trim()) { img.src = url; box.style.display = 'block'; }
+                else { box.style.display = 'none'; }
+            }
+            function previewFromFile(input) {
+                const box = document.getElementById('filePreviewBox');
+                const img = document.getElementById('filePreview');
+                if (input.files && input.files[0]) {
+                    img.src = URL.createObjectURL(input.files[0]);
+                    box.style.display = 'block';
+                } else { box.style.display = 'none'; }
+            }
+        </script>
 
         <div class="mb-3">
             <label for="category" class="form-label">Category:</label>
