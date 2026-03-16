@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
 public class HomeController {
@@ -23,5 +24,10 @@ public class HomeController {
         model.addAttribute("categories", categoryService.getAll());
         model.addAttribute("featuredProducts", productService.getAll().subList(0, Math.min(6, productService.getAll().size())));
         return "home";
+    }
+
+    @GetMapping("/login")
+    public String login() {
+        return "login";
     }
 }

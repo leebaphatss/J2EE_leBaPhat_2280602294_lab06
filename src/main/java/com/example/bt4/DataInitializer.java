@@ -1,11 +1,16 @@
 package com.example.bt4;
 
+import com.example.bt4.model.Account;
 import com.example.bt4.model.Category;
 import com.example.bt4.model.Product;
+import com.example.bt4.model.Role;
+import com.example.bt4.repository.AccountRepository;
 import com.example.bt4.repository.CategoryRepository;
 import com.example.bt4.repository.ProductRepository;
+import com.example.bt4.repository.RoleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -17,9 +22,47 @@ public class DataInitializer implements CommandLineRunner {
     @Autowired
     private ProductRepository productRepository;
 
+    @Autowired
+    private AccountRepository accountRepository;
+
+    @Autowired
+    private RoleRepository roleRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @Override
     public void run(String... args) {
-        // Only seed if DB is empty
+        // Seed roles & accounts
+        if (roleRepository.count() == 0) {
+            Role adminRole = new Role();
+            adminRole.setName("ROLE_ADMIN");
+            roleRepository.save(adminRole);
+
+            Role userRole = new Role();
+            userRole.setName("ROLE_USER");
+            roleRepository.save(userRole);
+
+            Account admin = new Account();
+            admin.setLoginName("admin");
+            admin.setPassword(passwordEncoder.encode("h"));
+            admin.getRoles().add(adminRole);
+            accountRepository.save(admin);
+
+            Account user1 = new Account();
+            user1.setLoginName("user1");
+            user1.setPassword(passwordEncoder.encode("h"));
+            user1.getRoles().add(userRole);
+            accountRepository.save(user1);
+        } else {
+            // Luôn reset mật khẩu admin về "h" khi khởi động
+            accountRepository.findByLoginName("admin").ifPresent(admin -> {
+                admin.setPassword(passwordEncoder.encode("h"));
+                accountRepository.save(admin);
+            });
+        }
+
+        // Only seed products if DB is empty
         if (categoryRepository.count() > 0) return;
 
         Category dienthoai = categoryRepository.save(new Category(0, "Điện thoại"));
